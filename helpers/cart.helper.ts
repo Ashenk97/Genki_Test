@@ -11,31 +11,36 @@ export type AddToCartOptions = {
 /**
  * Stateless cart setup helper — keeps specs free of product-selection details.
  */
+export type AddedVariant = {
+  color: string;
+  size: string;
+};
+
 export async function addProductToCart(
   productDetailsPage: ProductDetailsPage,
   path: string,
   options: AddToCartOptions = {},
-): Promise<string> {
+): Promise<AddedVariant> {
   await productDetailsPage.open(path);
-  if (options.color) {
-    await productDetailsPage.selectColor(options.color);
-  }
-  const size =
-    options.size ??
-    (await productDetailsPage.bestInStockSize(options.color, options.quantity ?? 1));
-  await productDetailsPage.selectSize(size);
+  const variant = await productDetailsPage.purchasableVariant({
+    color: options.color,
+    size: options.size,
+    minimum: options.quantity ?? 1,
+  });
+  await productDetailsPage.selectColor(variant.color);
+  await productDetailsPage.selectSize(variant.size);
   if (options.quantity && options.quantity > 1) {
     await productDetailsPage.setQuantity(options.quantity);
   }
   await productDetailsPage.addToCart();
   await productDetailsPage.expectAddedToCart();
-  return size;
+  return variant;
 }
 
 export async function addSampleProductToCart(
   productDetailsPage: ProductDetailsPage,
   options: AddToCartOptions = {},
-): Promise<string> {
+): Promise<AddedVariant> {
   return addProductToCart(productDetailsPage, PRODUCT_DATA.samplePath, {
     color: PRODUCT_DATA.sampleColor,
     ...options,
@@ -45,7 +50,7 @@ export async function addSampleProductToCart(
 export async function addSecondaryProductToCart(
   productDetailsPage: ProductDetailsPage,
   options: AddToCartOptions = {},
-): Promise<string> {
+): Promise<AddedVariant> {
   return addProductToCart(productDetailsPage, PRODUCT_DATA.secondaryPath, {
     color: PRODUCT_DATA.secondaryColor,
     ...options,

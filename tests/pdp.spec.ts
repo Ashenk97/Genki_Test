@@ -100,7 +100,9 @@ test.describe('Individual product', { tag: ProductTypeTag.AcidWash }, () => {
   test('should add quantity 3 to the cart', async ({ productDetailsPage, cartPage }) => {
     await test.step('Set qty 3 then add to cart', async () => {
       await productDetailsPage.open(PRODUCT_DATA.samplePath);
-      await productDetailsPage.selectSize(PRODUCT_DATA.defaultSize);
+      const variant = await productDetailsPage.purchasableVariant({ minimum: 3 });
+      await productDetailsPage.selectColor(variant.color);
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.setQuantity(3);
       await productDetailsPage.addToCart();
       await productDetailsPage.expectAddedToCart();

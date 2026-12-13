@@ -80,21 +80,91 @@ export class ProductDetailsPage extends BasePage {
     return '';
   }
 
-  /** Picks the first size that can be added. Some sizes, such as Black / S, are out of stock. */
-  async selectFirstAvailableSize(): Promise<this> {
-    await this.ensureColorSelected();
-    const count = await this.sizeLabels.count();
-    for (let i = 0; i < count; i += 1) {
-      await this.sizeLabels.nth(i).click();
-      if ((await this.variantAction()) === 'atc') {
-        return this;
+  /**
+   * Picks a color and size that can actually be purchased.
+   * A color with only a single unit left cannot satisfy quantity tests, so callers
+   * that will increment the stepper should pass `minimum: 2` (or more).
+   */
+  async purchasableVariant(options: {
+    color?: string;
+    size?: string;
+    minimum?: number;
+    allowColorFallback?: boolean;
+  } = {}): Promise<{ color: string; size: string }> {
+    const minimum = options.minimum ?? 1;
+    const allowColorFallback = options.allowColorFallback ?? true;
+    const stock = await this.readVariantStock();
+    const blocked = rejectedSizes();
+    const preferredSizes = ['XL', 'XXL', 'L', 'M', 'S'];
+    const start = Number(process.env.TEST_WORKER_INDEX || 0) % preferredSizes.length;
+    const rotated = [...preferredSizes.slice(start), ...preferredSizes.slice(0, start)];
+    const sizeOrder = options.size ? [options.size] : rotated;
+
+    const colors: string[] = [];
+    if (options.color) {
+      const preferred = this.colorKey(stock, options.color);
+      if (preferred) {
+        colors.push(preferred);
       }
     }
+    if (!options.color || allowColorFallback) {
+      for (const key of stock.keys()) {
+        if (!colors.some((color) => color.toLowerCase() === key.toLowerCase())) {
+          colors.push(key);
+        }
+      }
+    }
+
+    for (const color of colors) {
+      const sizes = stock.get(color) ?? new Map<string, number>();
+      for (const size of sizeOrder) {
+        const key = [...sizes.keys()].find((candidate) => candidate.toLowerCase() === size.toLowerCase());
+        if (!key || blocked.has(key)) {
+          continue;
+        }
+        if ((sizes.get(key) ?? 0) >= minimum) {
+          return { color, size: key };
+        }
+      }
+      if (!options.size) {
+        for (const [size, quantity] of sizes) {
+          if (!blocked.has(size) && quantity >= minimum) {
+            return { color, size };
+          }
+        }
+      }
+    }
+
+    const wanted = [
+      options.color ? options.color : null,
+      options.size ? options.size : null,
+    ].filter(Boolean).join(' / ');
+    throw new Error(
+      `No variant with at least ${minimum} in stock${wanted ? ` for ${wanted}` : ''} on ${this.page.url()}`,
+    );
+  }
+
+  /** Picks a size that can be added. Prefers a size with room to increase quantity. */
+  async selectFirstAvailableSize(): Promise<this> {
+    const variant = await this.purchasableVariant({ minimum: 2 }).catch(() =>
+      this.purchasableVariant({ minimum: 1 }),
+    );
+    await this.selectColor(variant.color);
+    await this.selectSize(variant.size);
     return this;
   }
 
   async selectSize(size: string): Promise<this> {
-    await this.ensureColorSelected();
+    if (await this.selectColorPrompt.isVisible().catch(() => false)) {
+      try {
+        const variant = await this.purchasableVariant({ size, minimum: 1 });
+        await this.selectColor(variant.color);
+      } catch {
+        await this.selectFirstColor();
+      }
+    } else {
+      await this.ensureColorSelected();
+    }
     const byRole = this.page.getByRole('radio', {
       name: new RegExp(`^${size}$`, 'i'),
     });
@@ -213,38 +283,36 @@ export class ProductDetailsPage extends BasePage {
     return this;
   }
 
-  /** Highest `availableQuantity` for the color. Checkout rejects sizes the PDP still lets you add. */
+  /** Highest-preference in-stock size for one color. Checkout rejects sizes the PDP still lets you add. */
   async bestInStockSize(color?: string, minimum = 1): Promise<string> {
+    const variant = await this.purchasableVariant({
+      color,
+      minimum,
+      allowColorFallback: !color,
+    });
+    return variant.size;
+  }
+
+  private async readVariantStock(): Promise<Map<string, Map<string, number>>> {
     const html = (await this.page.content()).replace(/\\"/g, '"');
     const pattern =
       /"color":"([^"]+)"[\s\S]{0,180}?"size":"([^"]+)"[\s\S]{0,500}?"availableQuantity":(\d+)/g;
-    const quantities = new Map<string, number>();
+    const byColor = new Map<string, Map<string, number>>();
     let match: RegExpExecArray | null;
     while ((match = pattern.exec(html))) {
-      if (color && match[1].toLowerCase() !== color.toLowerCase()) {
-        continue;
-      }
+      const color = match[1];
       const size = match[2];
       const quantity = Number(match[3]);
-      quantities.set(size, Math.max(quantities.get(size) ?? 0, quantity));
+      const sizes = byColor.get(color) ?? new Map<string, number>();
+      sizes.set(size, Math.max(sizes.get(size) ?? 0, quantity));
+      byColor.set(color, sizes);
     }
-    const blocked = rejectedSizes();
-    const preferred = ['XL', 'XXL', 'L', 'M', 'S'];
-    const start = Number(process.env.TEST_WORKER_INDEX || 0) % preferred.length;
-    const ordered = [...preferred.slice(start), ...preferred.slice(0, start)];
-    const chosen = ordered.find((size) => !blocked.has(size) && (quantities.get(size) ?? 0) >= minimum);
-    if (chosen) {
-      return chosen;
-    }
-    const fallback = [...quantities.entries()].find(
-      ([size, quantity]) => !blocked.has(size) && quantity >= minimum,
-    );
-    if (!fallback) {
-      throw new Error(
-        `No size with at least ${minimum} in stock${color ? ` for ${color}` : ''} on ${this.page.url()}`,
-      );
-    }
-    return fallback[0];
+    return byColor;
+  }
+
+  private colorKey(stock: Map<string, Map<string, number>>, color: string): string | undefined {
+    const target = color.toLowerCase();
+    return [...stock.keys()].find((key) => key.toLowerCase() === target);
   }
 
   async expectSelectedColor(color: string): Promise<void> {

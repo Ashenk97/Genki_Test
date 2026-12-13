@@ -43,10 +43,19 @@ test.describe('Acid wash variants', { tag: ProductTypeTag.AcidWash }, () => {
   }
 
   test('should reset the size when the color changes', async ({ productDetailsPage }) => {
-    await test.step('Select Black and M, then switch to Ash', async () => {
+    await test.step('Select an in-stock Black size, then switch to Ash', async () => {
       await productDetailsPage.open(ACID_WASH_FULL_PRODUCT.path);
-      await productDetailsPage.selectColor('Black');
-      await productDetailsPage.selectSize('M');
+      const variant = await productDetailsPage
+        .purchasableVariant({ color: 'Black', minimum: 1, allowColorFallback: false })
+        .catch((error: unknown) => {
+          test.skip(true, error instanceof Error ? error.message : 'Black is out of stock');
+          return undefined;
+        });
+      if (!variant) {
+        return;
+      }
+      await productDetailsPage.selectColor(variant.color);
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.expectAddToCartVisible();
       await productDetailsPage.selectColor('Ash');
       await productDetailsPage.expectSelectedColor('Ash');
@@ -67,20 +76,27 @@ test.describe('Acid wash variants', { tag: ProductTypeTag.AcidWash }, () => {
     });
   });
 
-  test('should add Black / M to the cart with color and size', async ({
+  test('should add an in-stock Black size to the cart with color and size', async ({
     productDetailsPage,
     cartPage,
   }) => {
-    await test.step('Select Black and M then add to cart', async () => {
+    await test.step('Select Black and an in-stock size then add to cart', async () => {
       await productDetailsPage.open(ACID_WASH_FULL_PRODUCT.path);
-      await productDetailsPage.selectColor('Black');
-      await productDetailsPage.selectSize('M');
+      const variant = await productDetailsPage
+        .purchasableVariant({ color: 'Black', minimum: 1, allowColorFallback: false })
+        .catch((error: unknown) => {
+          test.skip(true, error instanceof Error ? error.message : 'Black is out of stock');
+          return undefined;
+        });
+      if (!variant) {
+        return;
+      }
+      await productDetailsPage.selectColor(variant.color);
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.addToCart();
       await productDetailsPage.expectAddedToCart();
-    });
-    await test.step('Cart shows Black and M', async () => {
       await cartPage.open();
-      await cartPage.expectLineWithAttributes({ color: 'Black', size: 'M' });
+      await cartPage.expectLineWithAttributes({ color: variant.color, size: variant.size });
     });
   });
 });

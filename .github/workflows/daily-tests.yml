@@ -61,6 +61,25 @@ jobs:
           fi
           echo "Credential secrets are present for ${TEST_ENV}."
 
+      - name: Check the target store is online
+        run: |
+          if [ "$TEST_ENV" = "production" ]; then
+            url="https://www.genkiwardrobe.com/"
+          else
+            url="https://staging.genkiwardrobe.com/"
+          fi
+          body="$(mktemp)"
+          code="$(curl -sS -L --max-time 30 -A "GenkiWardrobeE2E" -o "$body" -w "%{http_code}" "$url" || true)"
+          if [ "$code" = "402" ] || grep -qiE "DEPLOYMENT_DISABLED|deployment is temporarily paused" "$body"; then
+            echo "::error title=Store deployment paused::${url} returned HTTP ${code}. Vercel is serving a paused deployment, so login and product pages are not the store. Unpause that deployment in the Vercel project that owns genkiwardrobe.com, then re-run this workflow."
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error title=Store unavailable::${url} returned HTTP ${code}."
+            exit 1
+          fi
+          echo "Store is reachable (${code}) at ${url}"
+
       - name: Run Playwright tests
         run: npx playwright test --grep-invert @email
         env:

@@ -15,10 +15,11 @@ test.describe('Cart edges', { tag: ProductTypeTag.AcidWash }, () => {
     productDetailsPage,
     cartPage,
   }) => {
-    await test.step('Add the same Black / M line twice', async () => {
+    await test.step('Add the same in-stock color and size twice', async () => {
       await productDetailsPage.open(PRODUCT_DATA.samplePath);
-      await productDetailsPage.selectColor(PRODUCT_DATA.sampleColor);
-      await productDetailsPage.selectSize('M');
+      const variant = await productDetailsPage.purchasableVariant({ minimum: 2 });
+      await productDetailsPage.selectColor(variant.color);
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.addToCart();
       await productDetailsPage.expectAddedToCart();
       await productDetailsPage.dismissCartDrawer();
@@ -70,10 +71,10 @@ test.describe('Cart edges', { tag: ProductTypeTag.AcidWash }, () => {
     cartPage,
   }) => {
     await test.step('Add a sized line and open cart', async () => {
-      await addSampleProductToCart(productDetailsPage, { size: 'L' });
+      const added = await addSampleProductToCart(productDetailsPage, { size: 'L' });
       await cartPage.open();
       await cartPage.expectHasItems();
-      await cartPage.expectLineWithAttributes({ color: PRODUCT_DATA.sampleColor, size: 'L' });
+      await cartPage.expectLineWithAttributes({ color: added.color, size: added.size });
     });
     await test.step('No size or color editor on the cart line', async () => {
       await cartPage.expectLineAttributesReadOnly();

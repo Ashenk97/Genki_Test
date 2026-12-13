@@ -35,17 +35,19 @@ test.describe('Color and stock PDP', { tag: ProductTypeTag.AcidWash }, () => {
   }) => {
     await test.step('Select color and size then add to cart', async () => {
       await productDetailsPage.open(PRODUCT_DATA.colorVariantPath);
-      await productDetailsPage.selectColor(PRODUCT_DATA.colorVariantColor);
-      await productDetailsPage.selectSize(PRODUCT_DATA.colorVariantSize);
+      const variant = await productDetailsPage.purchasableVariant({
+        color: PRODUCT_DATA.colorVariantColor,
+        minimum: 1,
+      });
+      await productDetailsPage.selectColor(variant.color);
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.expectAddToCartVisible();
       await productDetailsPage.addToCart();
       await productDetailsPage.expectAddedToCart();
-    });
-    await test.step('Cart shows color and size', async () => {
       await cartPage.open();
       await cartPage.expectHasItems();
-      await cartPage.expectLineContains(/color:\s*black/i);
-      await cartPage.expectLineContains(/size:\s*m/i);
+      await cartPage.expectLineContains(new RegExp(`color:\\s*${variant.color}`, 'i'));
+      await cartPage.expectLineContains(new RegExp(`size:\\s*${variant.size}`, 'i'));
     });
   });
 
@@ -56,7 +58,11 @@ test.describe('Color and stock PDP', { tag: ProductTypeTag.AcidWash }, () => {
       await productDetailsPage.open(PRODUCT_DATA.samplePath);
       await productDetailsPage.selectColor(PRODUCT_DATA.sampleColor);
       await productDetailsPage.expectAvailableSizeCount(PRODUCT_DATA.sizes.length);
-      await productDetailsPage.selectSize(PRODUCT_DATA.defaultSize);
+      const variant = await productDetailsPage.purchasableVariant({ minimum: 1 });
+      if (variant.color.toLowerCase() !== PRODUCT_DATA.sampleColor.toLowerCase()) {
+        await productDetailsPage.selectColor(variant.color);
+      }
+      await productDetailsPage.selectSize(variant.size);
       await productDetailsPage.expectAddToCartVisible();
     });
   });

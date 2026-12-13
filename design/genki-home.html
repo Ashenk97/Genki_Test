@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genki Wardrobe — Home</title>
+  <meta name="description" content="Sample redesign of the Genki Wardrobe homepage. Japanese-inspired oversized streetwear in Sri Lanka." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&family=Outfit:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #121614;
+      --forest: #00311f;
+      --forest-2: #0c4a32;
+      --paper: #f4f0e7;
+      --paper-2: #e8e2d4;
+      --white: #fbfaf6;
+      --red: #d84a38;
+      --muted: #5e675f;
+      --line: rgba(18, 22, 20, 0.12);
+      --header: 76px;
+      --shadow: 0 24px 60px rgba(0, 20, 12, 0.18);
+      --font: "Outfit", "Segoe UI", sans-serif;
+      --display: "Syne", "Outfit", sans-serif;
+      --jp: "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+    }
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .announce {
+      background: var(--forest);
+      color: var(--paper);
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+    }
+    .announce a { border-bottom: 1px solid rgba(244, 240, 231, 0.45); }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 0 32px;
+      background: rgba(244, 240, 231, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent;
+    }
+    .nav.is-stuck { border-bottom-color: var(--line); }
+    .logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      min-width: 92px;
+    }
+    .logo-en {
+      font-family: var(--display);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      font-size: 20px;
+    }
+    .logo-jp {
+      font-family: var(--jp);
+      font-size: 10px;
+      letter-spacing: 0.42em;
+      margin-top: 4px;
+      color: var(--forest);
+    }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .menu > li { position: relative; }
+    .menu > li > a,
+    .text-link {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .drop {
+      position: absolute;
+      top: calc(100% - 4px);
+      left: 0;
+      min-width: 240px;
+      padding: 10px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+    }
+    .menu > li:hover .drop,
+    .menu > li:focus-within .drop {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+    .drop a {
+      display: block;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .drop a span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .drop a:hover { background: var(--paper); }
+
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 999px;
+    }
+    .icon-btn:hover { background: rgba(0, 49, 31, 0.06); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .badge {
+      position: absolute;
+      top: 6px;
+      right: 4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+    }
+    .badge[hidden] { display: none; }
+    .burger { display: none; }
+
+    .hero {
+      position: relative;
+      height: calc(100svh - var(--header) - 38px);
+      min-height: 620px;
+      background: var(--forest);
+      color: var(--paper);
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: var(--forest);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+    .slide.is-active { opacity: 1; pointer-events: auto; }
+    .slide-visual {
+      background-size: cover;
+      background-position: center 15%;
+    }
+    .slide-copy {
+      position: relative;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 64px 56px 88px;
+    }
+    .eyebrow {
+      margin: 0 0 16px;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+    .hero h1 {
+      font-size: clamp(48px, 5.6vw, 84px);
+      line-height: 0.9;
+      font-weight: 800;
+    }
+    .jp-line {
+      font-family: var(--jp);
+      margin: 22px 0 0;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+    }
+    .dek {
+      max-width: 440px;
+      margin: 16px 0 0;
+      font-weight: 300;
+      font-size: 17px;
+      color: rgba(244, 240, 231, 0.86);
+    }
+    .actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      padding: 0 22px;
+      border: 1px solid transparent;
+      background: var(--paper);
+      color: var(--forest);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn:hover { background: white; }
+    .btn.ghost {
+      background: transparent;
+      color: var(--paper);
+      border-color: rgba(244, 240, 231, 0.45);
+    }
+    .btn.ghost:hover { background: rgba(255, 255, 255, 0.08); }
+    .btn.solid { background: var(--forest); color: var(--paper); }
+    .btn.solid:hover { background: var(--ink); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .hero-ui {
+      position: absolute;
+      z-index: 2;
+      right: 32px;
+      bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .count {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+    }
+    .hero-ui button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 240, 231, 0.4);
+      background: transparent;
+      color: var(--paper);
+    }
+    .hero-ui button:hover { background: rgba(255, 255, 255, 0.1); }
+    .progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0;
+      background: var(--paper);
+    }
+    .slide.is-active .progress { animation: fill 7s linear; }
+    @keyframes fill { to { width: 100%; } }
+
+    .wrap { width: min(1280px, calc(100% - 64px)); margin: 0 auto; }
+    section { padding: 88px 0; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin: 0 0 8px;
+    }
+    .section-head h2 { font-size: clamp(36px, 4vw, 56px); line-height: 0.95; }
+    .section-head p { margin: 8px 0 0; color: var(--muted); max-width: 360px; }
+    .link-arrow {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(240px, 1fr);
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { display: none; }
+    .poster {
+      position: relative;
+      min-height: 420px;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: flex-end;
+      padding: 22px;
+      color: var(--paper);
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+    }
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 18, 12, 0.78));
+    }
+    .poster.ink { background: var(--ink); }
+    .poster.forest { background: var(--forest); }
+    .poster.blush { background: #c96b73; }
+    .poster.sand { background: #1d2a24; }
+    .poster > div { position: relative; }
+    .poster small {
+      display: block;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    .poster strong {
+      font-family: var(--display);
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+    .poster em {
+      display: block;
+      margin-top: 8px;
+      font-family: var(--jp);
+      font-style: normal;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+    }
+    .poster:hover { transform: translateY(-2px); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px 16px;
+    }
+    .card figure {
+      position: relative;
+      margin: 0;
+      background: #ddd8cc;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .card:hover img { transform: scale(1.04); }
+    .tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 6px 8px;
+    }
+    .save {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(251, 250, 246, 0.92);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+    .save svg { width: 16px; height: 16px; }
+    .save[aria-pressed="true"] { color: var(--red); }
+    .save[aria-pressed="true"] svg path { fill: currentColor; }
+    .card h3 {
+      margin-top: 12px;
+      font-family: var(--font);
+      font-weight: 500;
+      font-size: 15px;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+    .price {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      min-height: 640px;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .chapter-photo {
+      background-size: cover;
+      background-position: center top;
+      min-height: 460px;
+    }
+    .chapter-copy {
+      padding: 72px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .chapter-copy h2 { font-size: clamp(42px, 5vw, 68px); line-height: 0.92; }
+    .chapter-copy p { color: rgba(244, 240, 231, 0.78); font-weight: 300; font-size: 17px; max-width: 440px; }
+    .swatches { display: flex; gap: 8px; margin: 8px 0 28px; }
+    .swatches i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .perk { padding: 36px 28px; }
+    .perk + .perk { border-left: 1px solid var(--line); }
+    .perk h3 {
+      font-family: var(--font);
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .perk p { margin: 8px 0 0; color: var(--muted); }
+
+    .closing {
+      background: var(--forest);
+      color: var(--paper);
+      padding: 88px 0 28px;
+    }
+    .news {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: end;
+      padding-bottom: 56px;
+      border-bottom: 1px solid rgba(244, 240, 231, 0.16);
+    }
+    .news h2 { font-size: clamp(40px, 5vw, 64px); line-height: 0.92; }
+    .news p { color: rgba(244, 240, 231, 0.75); margin-top: 12px; }
+    form { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; }
+    #newsletter .form-note { flex: 1 0 100%; }
+    #subscribe { flex: 0 0 auto; }
+    input[type="email"] {
+      flex: 1;
+      height: 52px;
+      border: 0;
+      border-bottom: 1px solid rgba(244, 240, 231, 0.45);
+      background: transparent;
+      padding: 0 12px 0 0;
+      color: var(--paper);
+    }
+    input::placeholder { color: rgba(244, 240, 231, 0.45); }
+    .news .btn { border-bottom: 1px solid transparent; }
+    .form-note { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; }
+    .form-note.error { color: #ffb4a8; }
+
+    .footer {
+      display: grid;
+      grid-template-columns: 1.3fr repeat(3, 1fr);
+      gap: 32px;
+      padding: 40px 0 18px;
+    }
+    .footer h3 {
+      font-family: var(--font);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+    .footer ul { list-style: none; margin: 0; padding: 0; }
+    .footer li { margin: 8px 0; }
+    .footer a { color: rgba(244, 240, 231, 0.78); }
+    .footer a:hover { color: white; }
+    .legal {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(244, 240, 231, 0.12);
+      color: rgba(244, 240, 231, 0.55);
+      font-size: 13px;
+    }
+
+    .drawer-back, .sheet-back {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 16, 12, 0.46);
+      z-index: 60;
+    }
+    .drawer-back[hidden], .sheet-back[hidden], .sheet[hidden] { display: none; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(420px, 100%);
+      background: var(--white);
+      z-index: 61;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+    }
+    .drawer.is-open { transform: none; }
+    .drawer header, .sheet header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer h2, .sheet h2 { font-size: 28px; }
+    .close {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      background: transparent;
+      font-size: 26px;
+      line-height: 1;
+    }
+    .empty {
+      margin: auto 0;
+      color: var(--muted);
+    }
+    .sheet-back { z-index: 70; }
+    .sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 71;
+      background: var(--paper);
+      padding: 24px 28px 40px;
+      overflow: auto;
+    }
+    .sheet nav a {
+      display: block;
+      font-family: var(--display);
+      font-size: 40px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .sheet .sub {
+      margin: 4px 0 18px 2px;
+    }
+    .sheet .sub a {
+      font-family: var(--font);
+      font-size: 15px;
+      letter-spacing: 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 980px) {
+      .menu, .rewards-link { display: none; }
+      .burger { display: grid; }
+      .nav { padding: 0 16px; }
+      .hero { height: auto; min-height: 0; }
+      .slide { position: relative; display: none; grid-template-columns: 1fr; grid-template-rows: 200px auto; }
+      .slide.is-active { display: grid; }
+      .slide-visual { min-height: 200px; }
+      .slide-copy { padding: 22px 20px 76px; }
+      .hero h1 { font-size: 42px; }
+      .hero-ui { right: 16px; bottom: 16px; }
+      .wrap { width: min(1280px, calc(100% - 32px)); }
+      section { padding: 56px 0; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 18px 10px; }
+      .chapter { grid-template-columns: 1fr; }
+      .chapter-copy { padding: 36px 20px 48px; }
+      .perks { grid-template-columns: 1fr; }
+      .perk + .perk { border-left: 0; border-top: 1px solid var(--line); }
+      .news, .footer { grid-template-columns: 1fr; }
+      .news form { flex-direction: column; gap: 12px; }
+      .legal { flex-direction: column; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .slide, .card img, .drawer, .progress { transition: none; animation: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <p class="announce">Free shipping over LKR 5,000 · Size exchange within 7 days · <a href="https://staging.genkiwardrobe.com/shipping-policy">Island-wide delivery</a></p>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#top" aria-label="Genki Wardrobe home">
+      <span class="logo-en">GENKI</span>
+      <span class="logo-jp">ゲンキ</span>
+    </a>
+
+    <ul class="menu">
+      <li>
+        <a href="https://staging.genkiwardrobe.com/collection/men">Men</a>
+        <div class="drop">
+          <a href="https://staging.genkiwardrobe.com/collection/men">View all men's<span>Oversized tees</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/men/acid-washed-oversized">Acid washed<span>Heavyweight fades</span></a>
+        </div>
+      </li>
+      <li>
+        <a href="https://staging.genkiwardrobe.com/collection/women">Women</a>
+        <div class="drop">
+          <a href="https://staging.genkiwardrobe.com/collection/women">View all women's<span>Same unisex cut</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/women/acid-washed-oversized">Acid washed<span>No two the same</span></a>
+        </div>
+      </li>
+      <li>
+        <a href="https://staging.genkiwardrobe.com/collection">Collections</a>
+        <div class="drop">
+          <a href="https://staging.genkiwardrobe.com/collection/anime">Anime<span>Back prints</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/originals">Originals<span>Genki graphics</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/culture">Culture<span>Japanese threads</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/jdm">JDM<span>Car culture</span></a>
+          <a href="https://staging.genkiwardrobe.com/collection/kawaii">Kawaii<span>Softer moods</span></a>
+        </div>
+      </li>
+    </ul>
+
+    <div class="tools">
+      <a class="text-link rewards-link" href="https://staging.genkiwardrobe.com/rewards">Rewards</a>
+      <a class="icon-btn" href="https://staging.genkiwardrobe.com/login" aria-label="Login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.2"/><path d="M5 19.2c1.4-3 3.8-4.5 7-4.5s5.6 1.5 7 4.5"/></svg>
+      </a>
+      <button class="icon-btn" id="open-wish" aria-label="Open wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>
+        <span class="badge" id="wish-badge" hidden>0</span>
+      </button>
+      <button class="icon-btn" id="open-cart" aria-label="Open cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 4H2"/><circle cx="9" cy="20" r="1.2" fill="currentColor"/><circle cx="18" cy="20" r="1.2" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn burger" id="open-menu" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero" aria-roledescription="carousel" aria-label="Featured">
+    <article class="slide is-active">
+      <div class="slide-visual" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_akatsuki_collage_oversized_tee_in_black_couple_6615f59037.jpg')"></div>
+      <div class="slide-copy">
+        <p class="eyebrow">Japanese streetwear · Sri Lanka</p>
+        <h1>Cultural threads for every mood.</h1>
+        <p class="jp-line">カラダとココロに、フィットするスタイル。</p>
+        <p class="dek">Oversized anime tees and acid-wash drops, printed to be seen from the back. Unisex, island-wide.</p>
+        <div class="actions">
+          <a class="btn" href="#drop">Shop the drop</a>
+          <a class="btn ghost" href="https://staging.genkiwardrobe.com/collection/anime">Shop anime</a>
+        </div>
+      </div>
+      <div class="progress"></div>
+    </article>
+    <article class="slide">
+      <div class="slide-visual" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_akaza_acid_wash_oversized_tee_in_ash_back_male_4f2b8280aa.jpg')"></div>
+      <div class="slide-copy">
+        <p class="eyebrow">Acid wash · LKR 4,490</p>
+        <h1>Every fade is its own.</h1>
+        <p class="dek">Heavyweight cotton, dropped shoulders. The wash never lands the same way twice.</p>
+        <div class="actions">
+          <a class="btn" href="#acid">Shop acid wash</a>
+        </div>
+      </div>
+      <div class="progress"></div>
+    </article>
+    <article class="slide">
+      <div class="slide-visual" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_gojo_the_honored_one_oversized_tee_in_white_couple_2dde693f8f.jpg')"></div>
+      <div class="slide-copy">
+        <p class="eyebrow">This drop</p>
+        <h1>Oversized, then printed.</h1>
+        <p class="dek">Back graphics in black and white. If the size misses, exchange it within 7 days.</p>
+        <div class="actions">
+          <a class="btn" href="#drop">View pieces</a>
+          <a class="btn ghost" href="https://staging.genkiwardrobe.com/size-guide">Size guide</a>
+        </div>
+      </div>
+      <div class="progress"></div>
+    </article>
+    <div class="hero-ui">
+      <span class="count" id="slide-count">01 / 03</span>
+      <button type="button" id="prev" aria-label="Previous slide">←</button>
+      <button type="button" id="next" aria-label="Next slide">→</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="worlds-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">01 — Worlds</p>
+          <h2 id="worlds-title">Pick a mood.</h2>
+        </div>
+        <a class="link-arrow" href="https://staging.genkiwardrobe.com/collection">All collections</a>
+      </div>
+      <div class="rail">
+        <a class="poster" href="https://staging.genkiwardrobe.com/collection/anime" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_eren_shingeki_oversized_tee_in_black_couple_badc1455c5.jpg')">
+          <div><small>01</small><strong>Anime</strong><em>アニメ</em></div>
+        </a>
+        <a class="poster" href="https://staging.genkiwardrobe.com/collection/men/acid-washed-oversized" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_shinobu_acid_wash_oversized_tee_in_black_back_female_efcc5267a3.jpg')">
+          <div><small>02</small><strong>Acid wash</strong><em>アシッド</em></div>
+        </a>
+        <a class="poster forest" href="https://staging.genkiwardrobe.com/collection/culture">
+          <div><small>03</small><strong>Culture</strong><em>文化</em></div>
+        </a>
+        <a class="poster sand" href="https://staging.genkiwardrobe.com/collection/originals">
+          <div><small>04</small><strong>Originals</strong><em>ゲンキ</em></div>
+        </a>
+        <a class="poster ink" href="https://staging.genkiwardrobe.com/collection/jdm">
+          <div><small>05</small><strong>JDM</strong><em>車</em></div>
+        </a>
+        <a class="poster blush" href="https://staging.genkiwardrobe.com/collection/kawaii">
+          <div><small>06</small><strong>Kawaii</strong><em>可愛い</em></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="drop" aria-labelledby="drop-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker">02 — The drop</p>
+          <h2 id="drop-title">In rotation.</h2>
+          <p>Oversized, unisex, and printed to be read from across the room.</p>
+        </div>
+        <a class="link-arrow" href="https://staging.genkiwardrobe.com/collection">View all</a>
+      </div>
+      <div class="grid" id="product-grid"></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="acid" aria-labelledby="acid-title">
+    <div class="chapter-photo" style="background-image:url('https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_rengoku_acid_wash_oversized_tee_in_ash_back_male_fd9adc71ce.jpg')"></div>
+    <div class="chapter-copy">
+      <p class="kicker" style="color:#d7c4a3">03 — Acid wash</p>
+      <h2 id="acid-title">Distressed on purpose.</h2>
+      <p>Akaza, Shinobu, Rengoku, Giyu and the rest of the Hashira line. A large back print on cotton that fades a little differently every time.</p>
+      <div class="swatches" aria-label="Acid wash colours">
+        <i style="background:#161616" title="Black"></i>
+        <i style="background:#b7b1a6" title="Ash"></i>
+        <i style="background:#6b4a3a" title="Brown"></i>
+        <i style="background:#d7a3b0" title="Pink"></i>
+        <i style="background:#6d5878" title="Purple"></i>
+      </div>
+      <div class="actions">
+        <a class="btn" href="https://staging.genkiwardrobe.com/collection/men/acid-washed-oversized">Shop the line</a>
+        <a class="btn ghost" href="https://staging.genkiwardrobe.com/products/akaza-acid-wash-oversized-tee">Start with Akaza</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="perks">
+      <article class="perk">
+        <h3>Free shipping</h3>
+        <p>On orders of LKR 5,000 or more, sent anywhere in Sri Lanka.</p>
+      </article>
+      <article class="perk">
+        <h3>Size exchange</h3>
+        <p>If it doesn’t fit, exchange it within 7 days of delivery.</p>
+      </article>
+      <article class="perk">
+        <h3>Secure payment</h3>
+        <p>Card, bank transfer, or cash on delivery at checkout.</p>
+      </article>
+    </div>
+  </div>
+
+  <footer class="closing">
+    <div class="wrap">
+      <div class="news">
+        <div>
+          <p class="kicker" style="color:#d7c4a3">04 — The list</p>
+          <h2>New drops, quietly.</h2>
+          <p>Exclusive offers and the next print, before it hits the grid.</p>
+        </div>
+        <form id="newsletter" novalidate>
+          <label class="sr" for="mc-form-email">Email address</label>
+          <input id="mc-form-email" type="email" placeholder="Email address" autocomplete="email" required />
+          <button class="btn" id="subscribe" type="submit" disabled>Subscribe</button>
+          <p class="form-note" id="form-note" role="status"></p>
+        </form>
+      </div>
+      <div class="footer">
+        <div>
+          <a class="logo" href="#top" style="color:inherit">
+            <span class="logo-en">GENKI</span>
+            <span class="logo-jp" style="color:#d7c4a3">ゲンキ</span>
+          </a>
+          <p style="color:rgba(244,240,231,.7); max-width:260px">Japanese-inspired streetwear, printed for Sri Lanka.</p>
+        </div>
+        <div>
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="https://staging.genkiwardrobe.com/collection/men">Men</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/collection/women">Women</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/collection/anime">Anime</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/rewards">Rewards</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <ul>
+            <li><a href="https://staging.genkiwardrobe.com/about-us">About us</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/size-guide">Size guide</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/shipping-policy">Shipping</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/return-policy">Returns</a></li>
+            <li><a href="https://staging.genkiwardrobe.com/faq">FAQs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Follow</h3>
+          <ul>
+            <li><a href="https://instagram.com/genkiwardrobelk" target="_blank" rel="noreferrer">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@genkiwardrobelk" target="_blank" rel="noreferrer">TikTok</a></li>
+            <li><a href="https://facebook.com/genkiwardrobelk" target="_blank" rel="noreferrer">Facebook</a></li>
+            <li><a href="https://wa.me/94701002922" target="_blank" rel="noreferrer">WhatsApp</a></li>
+          </ul>
+        </div>
+        <div class="legal">
+          <span>© Genki Wardrobe</span>
+          <span><a href="https://staging.genkiwardrobe.com/privacy-policy">Privacy</a> · <a href="https://staging.genkiwardrobe.com/terms-and-conditions">Terms</a></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-back" id="drawer-back" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <header>
+      <h2 id="drawer-title">Cart</h2>
+      <button class="close" id="close-drawer" aria-label="Close">×</button>
+    </header>
+    <p class="empty" id="drawer-copy">Your cart is empty.</p>
+    <a class="btn solid" href="#drop" id="drawer-cta">Continue shopping</a>
+  </aside>
+
+  <div class="sheet-back" id="sheet-back" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <header>
+      <a class="logo" href="#top"><span class="logo-en">GENKI</span></a>
+      <button class="close" id="close-menu" aria-label="Close menu">×</button>
+    </header>
+    <nav style="margin-top:28px">
+      <a href="https://staging.genkiwardrobe.com/collection/men">Men</a>
+      <div class="sub">
+        <a href="https://staging.genkiwardrobe.com/collection/men">View all men's</a>
+        <a href="https://staging.genkiwardrobe.com/collection/men/acid-washed-oversized">Acid washed</a>
+      </div>
+      <a href="https://staging.genkiwardrobe.com/collection/women">Women</a>
+      <div class="sub">
+        <a href="https://staging.genkiwardrobe.com/collection/women">View all women's</a>
+        <a href="https://staging.genkiwardrobe.com/collection/women/acid-washed-oversized">Acid washed</a>
+      </div>
+      <a href="https://staging.genkiwardrobe.com/collection">Collections</a>
+      <div class="sub">
+        <a href="https://staging.genkiwardrobe.com/collection/anime">Anime</a>
+        <a href="https://staging.genkiwardrobe.com/collection/originals">Originals</a>
+        <a href="https://staging.genkiwardrobe.com/collection/culture">Culture</a>
+        <a href="https://staging.genkiwardrobe.com/collection/jdm">JDM</a>
+        <a href="https://staging.genkiwardrobe.com/collection/kawaii">Kawaii</a>
+      </div>
+      <a href="https://staging.genkiwardrobe.com/rewards">Rewards</a>
+      <a href="https://staging.genkiwardrobe.com/login">Login</a>
+    </nav>
+  </div>
+
+  <script>
+    const products = [
+      ["Akatsuki Collage Oversized Tee", "3390", "Anime", "akatsuki-collage-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_akatsuki_collage_oversized_tee_in_black_back_male_e8e3d3a639.jpg"],
+      ["Toji Sorcerer Killer Oversized Tee", "3390", "Anime", "toji-sorcerer-killer-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_toji_sorcerer_killer_oversized_tee_in_black_back_female_5044e31302.jpg"],
+      ["Gojo The Honored One Oversized Tee", "3390", "Anime", "gojo-the-honored-one-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_gojo_the_honored_one_oversized_tee_in_black_straight_back_male_bae396d415.jpg"],
+      ["Akaza Acid Wash Oversized Tee", "4490", "Acid wash", "akaza-acid-wash-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_akaza_acid_wash_oversized_tee_in_ash_back_male_4f2b8280aa.jpg"],
+      ["Eren Shingeki Oversized Tee", "3390", "Anime", "eren-shingeki-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_eren_shingeki_oversized_tee_in_black_back_female_0d13d1babc.jpg"],
+      ["Spike Space Cowboy Oversized Tee", "3390", "Anime", "spike-space-cowboy-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_spike_space_cowboy_oversized_tee_in_black_couple_292dceed3d.jpg"],
+      ["Hinata Fly High Oversized Tee", "3390", "Anime", "hinata-fly-high-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_hinata_fly_high_oversized_tee_in_white_back_female_03969a99e5.jpg"],
+      ["Zoro Pirate Hunter Oversized Tee", "3390", "Anime", "zoro-pirate-hunter-oversized-tee", "https://genki-strapi-staging-uploads.s3.ap-south-1.amazonaws.com/large_zoro_pirate_hunter_oversized_tee_in_white_couple_ce6c7de406.jpg"]
+    ];
+
+    const grid = document.getElementById("product-grid");
+    const saved = new Set((() => {
+      try { return JSON.parse(localStorage.getItem("genki-wish") || "[]"); }
+      catch { return []; }
+    })());
+
+    function money(n) {
+      return "LKR " + Number(n).toLocaleString("en-LK");
+    }
+
+    function render() {
+      const heart = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>`;
+      grid.innerHTML = products.map(([name, price, tag, slug, img]) => {
+        const short = name.replace(" Oversized Tee", "");
+        const on = saved.has(slug);
+        return `
+        <article class="card">
+          <figure>
+            <a href="https://staging.genkiwardrobe.com/products/${slug}">
+              <img src="${img}" alt="${name}" />
+            </a>
+            <span class="tag">${tag}</span>
+            <button type="button" class="save" data-slug="${slug}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Save"} ${short}">${heart}</button>
+          </figure>
+          <a href="https://staging.genkiwardrobe.com/products/${slug}"><h3>${short}</h3></a>
+          <p class="price">${money(price)}</p>
+        </article>`;
+      }).join("");
+      const badge = document.getElementById("wish-badge");
+      badge.hidden = saved.size === 0;
+      badge.textContent = String(saved.size);
+      try { localStorage.setItem("genki-wish", JSON.stringify([...saved])); } catch { /* sample only */ }
+    }
+    render();
+
+    grid.addEventListener("click", (event) => {
+      const button = event.target.closest(".save");
+      if (!button) return;
+      const slug = button.dataset.slug;
+      if (saved.has(slug)) saved.delete(slug);
+      else saved.add(slug);
+      render();
+    });
+
+    const slides = [...document.querySelectorAll(".slide")];
+    const count = document.getElementById("slide-count");
+    let index = 0;
+    let timer;
+
+    function show(next) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      count.textContent = String(index + 1).padStart(2, "0") + " / 03";
+    }
+    function arm() {
+      clearInterval(timer);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = setInterval(() => show(index + 1), 7000);
+    }
+    document.getElementById("next").addEventListener("click", () => { show(index + 1); arm(); });
+    document.getElementById("prev").addEventListener("click", () => { show(index - 1); arm(); });
+    document.querySelector(".hero").addEventListener("mouseenter", () => clearInterval(timer));
+    document.querySelector(".hero").addEventListener("mouseleave", arm);
+    arm();
+
+    const nav = document.getElementById("nav");
+    addEventListener("scroll", () => nav.classList.toggle("is-stuck", scrollY > 8), { passive: true });
+
+    const back = document.getElementById("drawer-back");
+    const drawer = document.getElementById("drawer");
+    const title = document.getElementById("drawer-title");
+    const copy = document.getElementById("drawer-copy");
+
+    function openDrawer(kind) {
+      const wish = kind === "wish";
+      title.textContent = wish ? "Wishlist" : "Cart";
+      if (wish && saved.size) {
+        const names = products.filter((p) => saved.has(p[3])).map((p) => p[0].replace(" Oversized Tee", ""));
+        copy.textContent = names.join(" · ");
+      } else {
+        copy.textContent = wish ? "Your wishlist is empty." : "Your cart is empty.";
+      }
+      back.hidden = false;
+      drawer.classList.add("is-open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+    function closeDrawer() {
+      drawer.classList.remove("is-open");
+      drawer.setAttribute("aria-hidden", "true");
+      back.hidden = true;
+    }
+    document.getElementById("open-cart").addEventListener("click", () => openDrawer("cart"));
+    document.getElementById("open-wish").addEventListener("click", () => openDrawer("wish"));
+    document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+    back.addEventListener("click", closeDrawer);
+    document.getElementById("drawer-cta").addEventListener("click", closeDrawer);
+
+    const sheet = document.getElementById("sheet");
+    const sheetBack = document.getElementById("sheet-back");
+    const menuBtn = document.getElementById("open-menu");
+    function closeMenu() {
+      sheet.hidden = true;
+      sheetBack.hidden = true;
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+    menuBtn.addEventListener("click", () => {
+      sheet.hidden = false;
+      sheetBack.hidden = false;
+      menuBtn.setAttribute("aria-expanded", "true");
+    });
+    document.getElementById("close-menu").addEventListener("click", closeMenu);
+    sheetBack.addEventListener("click", closeMenu);
+
+    const email = document.getElementById("mc-form-email");
+    const subscribe = document.getElementById("subscribe");
+    const note = document.getElementById("form-note");
+    email.addEventListener("input", () => {
+      subscribe.disabled = email.value.trim() === "";
+      note.textContent = "";
+      note.classList.remove("error");
+    });
+    document.getElementById("newsletter").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = email.value.trim();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      if (!ok) {
+        note.textContent = "Please enter a valid email address.";
+        note.classList.add("error");
+        return;
+      }
+      note.classList.remove("error");
+      note.textContent = "You're on the list. We'll write when the next drop lands.";
+      email.value = "";
+      subscribe.disabled = true;
+    });
+
+    addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeDrawer();
+        closeMenu();
+      }
+    });
+  </script>
+</body>
+</html>
